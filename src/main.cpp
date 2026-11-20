@@ -1,26 +1,53 @@
 #include <Arduino.h>
+#include <WiFi.h>
+#include <ArduinoOTA.h>
 
-#define LED_PIN 8
+const char* WIFI_SSID = "arctic-plots-setup";
+const char* WIFI_PASSWORD = "mearh";
 
-// put function declarations here:
-int myFunction(int, int);
+const char* OTA_PASSWORD = "mearh";
 
-void setup() {
-  // put your setup code here, to run once:
-  int result = myFunction(2, 3);
-  pinMode(LED_PIN, OUTPUT);
+void setup()
+{
+	Serial.begin(115200);
+  
+  delay(5000);
+
+	// Start WiFi access point
+	WiFi.mode(WIFI_AP);
+	WiFi.softAP(WIFI_SSID, WIFI_PASSWORD);
+
+	Serial.println();
+	Serial.println("WiFi AP started");
+	Serial.print("IP address: ");
+	Serial.println(WiFi.softAPIP());
+
+	// Configure OTA
+	ArduinoOTA.setHostname("Polargraph");
+	ArduinoOTA.setPassword(OTA_PASSWORD);
+
+	ArduinoOTA.onStart([]() {
+		Serial.println("OTA update started");
+	});
+
+	ArduinoOTA.onEnd([]() {
+		Serial.println("\nOTA update complete");
+	});
+
+	ArduinoOTA.onProgress([](unsigned int progress, unsigned int total) {
+		Serial.printf("OTA: %u%%\r", (progress * 100) / total);
+	});
+
+	ArduinoOTA.onError([](ota_error_t error) {
+		Serial.printf("OTA error: %u\n", error);
+	});
+
+	ArduinoOTA.begin();
+
+	Serial.println("OTA ready");
 }
 
-void loop() {
-  // put your main code here, to run repeatedly:
-  digitalWrite(LED_PIN, HIGH);
-  delay(500);
-
-  digitalWrite(LED_PIN, LOW);
-  delay(500);
-}
-
-// put function definitions here:
-int myFunction(int x, int y) {
-  return x + y;
+void loop()
+{
+	ArduinoOTA.handle();
 }
