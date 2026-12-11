@@ -1,0 +1,9 @@
+version 1.0
+dimensions 80 60
+origin 207.5 385.9
+goto 5 5
+draw 75 5
+draw 75 55
+draw 5 55
+draw 5 5
+done

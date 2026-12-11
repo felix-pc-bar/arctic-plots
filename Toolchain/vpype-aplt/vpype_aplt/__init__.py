@@ -1,5 +1,6 @@
 
 import math
+import re
 
 import click
 import vpype as vp
@@ -8,6 +9,8 @@ import vpype_cli
 
 APLT_VERSION = 1.0
 PX_PER_MM = vp.convert_length("mm")
+MAX_LINE_LENGTH = 150
+MAX_PEN_LABEL_LENGTH = 31
 
 
 def fmt(value):
@@ -15,31 +18,33 @@ def fmt(value):
 	return f"{value:.4f}".rstrip("0").rstrip(".")
 
 
-def get_layer_colour(layer):
-	"""Return the layer colour as a whitespace-free hex string."""
-	colour = layer.property("vp_color")
+def get_layer_label(layer):
+	"""Return a layer's APLT pen label, if it has one."""
+	label = layer.property("vp_name")
 
-	if colour is None:
+	if label is None:
 		return None
 
-	if isinstance(colour, vp.Color):
-		return colour.as_rgb_hex()
+	label = str(label)
+	if (
+		len(label) > MAX_PEN_LABEL_LENGTH
+		or re.fullmatch(r"[A-Za-z0-9_.-]+", label) is None
+	):
+		raise click.ClickException(
+			f"Invalid APLT pen label {label!r}; use 1-31 letters, digits, "
+			"underscores, dots, or hyphens."
+		)
 
-	return str(colour).replace(" ", "")
+	return label
 
 
-@click.command()
-@click.argument("output", type=click.File("w"))
-@click.option(
-	"--flip-y",
-	is_flag=True,
-	help="Invert Y coordinates relative to the canvas height."
-)
-@vpype_cli.global_processor
-def aplt(document: vp.Document, output, flip_y: bool):
-	"""Export the current vpype document to APLT."""
+def export_document(document: vp.Document, origin: tuple[float, float]) -> str:
+	"""Serialize a vpype document as an APLT 1.0 file."""
+	origin_x, origin_y = origin
+	if not all(math.isfinite(value) for value in origin):
+		raise click.ClickException("Invalid machine origin.")
 
-	# Determine canvas dimensions.
+	# Determine page dimensions and the source-coordinate offset.
 	if document.page_size is not None:
 		width_px, height_px = document.page_size
 		offset_x = 0.0
@@ -73,34 +78,35 @@ def aplt(document: vp.Document, output, flip_y: bool):
 		x = (point.real - offset_x) / PX_PER_MM
 		y = (point.imag - offset_y) / PX_PER_MM
 
-		if flip_y:
-			y = height_mm - y
-
 		if not math.isfinite(x) or not math.isfinite(y):
 			raise click.ClickException("Invalid coordinate.")
+		if not 0 <= x <= width_mm or not 0 <= y <= height_mm:
+			raise click.ClickException(
+				"Plot coordinates must lie within the declared page."
+			)
 
 		return x, y
 
-	# File header.
-	output.write(f"version {APLT_VERSION}\n")
-	output.write(
-		f"dimensions {fmt(width_mm)} {fmt(height_mm)}\n"
-	)
+	lines = []
 
-	current_colour = None
+	def add_line(line):
+		if len(line) > MAX_LINE_LENGTH:
+			raise click.ClickException("APLT instruction exceeds 150 characters.")
+		lines.append(line)
 
-	# Export geometry.
+	add_line(f"version {APLT_VERSION}")
+	add_line(f"dimensions {fmt(width_mm)} {fmt(height_mm)}")
+	add_line(f"origin {fmt(origin_x)} {fmt(origin_y)}")
+
+	current_label = None
+	started = False
 	for layer_id in sorted(document.layers):
 		layer = document.layers[layer_id]
 
 		if not layer:
 			continue
 
-		colour = get_layer_colour(layer)
-
-		if colour is not None and colour != current_colour:
-			output.write(f"penswap {colour}\n")
-			current_colour = colour
+		label = get_layer_label(layer)
 
 		for line in layer:
 			if len(line) < 2:
@@ -108,18 +114,43 @@ def aplt(document: vp.Document, output, flip_y: bool):
 
 			points = [convert_point(p) for p in line]
 
-			# Move to stroke start (pen up).
 			x, y = points[0]
-			output.write(f"goto {fmt(x)} {fmt(y)}\n")
+			if not started:
+				add_line(f"goto {fmt(x)} {fmt(y)}")
+				started = True
+				if label is not None:
+					add_line(f"penswap {label}")
+					current_label = label
+			else:
+				if label is not None and label != current_label:
+					add_line(f"penswap {label}")
+					current_label = label
+				add_line(f"goto {fmt(x)} {fmt(y)}")
 
-			# Draw stroke.
 			for x, y in points[1:]:
-				output.write(f"draw {fmt(x)} {fmt(y)}\n")
+				add_line(f"draw {fmt(x)} {fmt(y)}")
 
-			output.write("penup\n")
+	if not started:
+		raise click.ClickException("Cannot export a document with no drawable paths.")
 
-	output.write("done\n")
+	add_line("done")
+	return "\n".join(lines) + "\n"
 
+
+@click.command()
+@click.argument("output", type=click.File("w"))
+@click.option(
+	"--origin",
+	nargs=2,
+	type=float,
+	default=(0.0, 0.0),
+	metavar="X Y",
+	help="Machine coordinates of the page's top-left corner in millimetres.",
+)
+@vpype_cli.global_processor
+def aplt(document: vp.Document, output, origin: tuple[float, float]):
+	"""Export the current vpype document to APLT."""
+	output.write(export_document(document, origin))
 	return document
 
 

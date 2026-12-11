@@ -1,0 +1,11 @@
+PLOTTER_LIMIT(kAnchorSpacingMm, 490.0)
+// Depths measured vertically down from the line exits.
+PLOTTER_LIMIT(kOriginDepthMm, 320.0)
+PLOTTER_LIMIT(kAdvisoryDepthMm, 800.0)
+PLOTTER_LIMIT(kSpoolDiameterMm, 70.0)
+PLOTTER_LIMIT(kFullStepsPerRevolution, 200.0)
+PLOTTER_LIMIT(kMicrostepsPerFullStep, 1.0)
+PLOTTER_LIMIT(kMotorCommandScale, 64.0)
+// Provisional payout correction: 50 mm jogs measured 94–100 mm at 0.5.
+PLOTTER_LIMIT(kPayoutScale, 0.25)
+PLOTTER_LIMIT(kMinCableLengthMm, 50.0)

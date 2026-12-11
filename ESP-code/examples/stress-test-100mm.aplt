@@ -1,0 +1,134 @@
+version 1.0
+dimensions 100 100
+origin 247.5 445.919
+penorder blue
+penorder black
+penorder red
+preview dark
+thickness blue 1 0.2
+thickness black 1 0.2
+thickness red 1 0.2
+motion 50 100 400
+penconfig 20 80 120 300
+goto 8 10
+draw 92 10
+goto 8 14
+draw 92 14
+goto 8 18
+draw 92 18
+goto 8 22
+draw 92 22
+goto 8 26
+draw 92 26
+goto 8 30
+draw 92 30
+goto 8 34
+draw 92 34
+goto 8 38
+draw 92 38
+goto 8 42
+draw 92 42
+goto 8 46
+draw 92 46
+goto 8 50
+draw 92 50
+goto 8 54
+draw 92 54
+goto 8 58
+draw 92 58
+goto 8 62
+draw 92 62
+goto 8 66
+draw 92 66
+goto 8 70
+draw 92 70
+penswap blue
+goto 50 50
+draw 52.00 50.00
+draw 51.79 51.79
+draw 50.00 53.06
+draw 47.46 52.54
+draw 45.88 50.00
+draw 46.71 46.71
+draw 50.00 44.81
+draw 54.04 45.96
+draw 56.25 50.00
+draw 54.80 54.80
+draw 50.00 57.31
+draw 44.45 55.55
+draw 41.62 50.00
+draw 43.70 43.70
+draw 50.00 40.56
+draw 57.05 42.95
+draw 60.50 50.00
+draw 57.80 57.80
+draw 50.00 61.56
+draw 41.45 58.55
+draw 37.38 50.00
+draw 40.70 40.70
+draw 50.00 36.31
+draw 60.05 39.95
+draw 64.75 50.00
+draw 60.81 60.81
+draw 50.00 65.81
+draw 38.44 61.56
+draw 33.12 50.00
+draw 37.69 37.69
+draw 50.00 32.06
+draw 63.06 36.94
+draw 69.00 50.00
+draw 63.81 63.81
+draw 50.00 70.06
+draw 35.44 64.56
+draw 28.88 50.00
+draw 34.69 34.69
+draw 50.00 27.81
+draw 66.06 33.94
+draw 73.25 50.00
+draw 66.82 66.82
+draw 50.00 74.31
+draw 32.43 67.57
+draw 24.62 50.00
+draw 31.68 31.68
+draw 50.00 23.56
+draw 69.07 30.93
+draw 77.50 50.00
+draw 69.82 69.82
+draw 50.00 78.56
+draw 29.43 70.57
+draw 20.38 50.00
+draw 28.68 28.68
+draw 50.00 19.31
+draw 72.07 27.93
+draw 81.75 50.00
+draw 72.83 72.83
+draw 50.00 82.81
+draw 26.42 73.58
+draw 16.12 50.00
+draw 25.67 25.67
+draw 50.00 15.06
+draw 75.08 24.92
+draw 86.00 50.00
+penswap red
+goto 12 65
+draw 15.8 90
+draw 19.6 65
+draw 23.4 90
+draw 27.2 65
+draw 31.0 90
+draw 34.8 65
+draw 38.6 90
+draw 42.4 65
+draw 46.2 90
+draw 50.0 65
+draw 53.8 90
+draw 57.6 65
+draw 61.4 90
+draw 65.2 65
+draw 69.0 90
+draw 72.8 65
+draw 76.6 90
+draw 80.4 65
+draw 84.2 90
+draw 88.0 65
+done
